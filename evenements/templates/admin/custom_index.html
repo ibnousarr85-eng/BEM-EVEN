@@ -1,0 +1,18 @@
+﻿{% extends "admin/index.html" %}
+
+{% block content %}
+<div style="background:#101C32; padding:22px; border-radius:12px; margin-bottom:25px;">
+    <h2 style="color:white; margin-top:0;">Gestion des organisateurs</h2>
+    <p style="color:#d4dbea;">
+        Gérez les organisateurs et attribuez-leur les événements.
+    </p>
+    <a href="/admin/evenements/evenement/affectations-organisateurs/"
+       style="display:inline-block; background:#2563EB; color:white;
+       padding:12px 20px; border-radius:7px; text-decoration:none;
+       font-weight:bold;">
+        Gérer les organisateurs →
+    </a>
+</div>
+
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,278 @@
+
+{% extends "evenements/base.html" %}
+
+{% block title %}Espace organisateur | BEM EVENT{% endblock %}
+
+{% block content %}
+
+<style>
+    .organisateur-page {
+        max-width: 1250px;
+        margin: 35px auto;
+        padding: 20px;
+    }
+
+    .org-header {
+        background: linear-gradient(135deg, #101C32, #1e3a5f);
+        color: white;
+        padding: 35px;
+        border-radius: 16px;
+        margin-bottom: 30px;
+    }
+
+    .org-header h1 {
+        color: white;
+        font-size: 28px;
+        margin: 0 0 10px;
+    }
+
+    .org-header p {
+        color: #d4dbea;
+        margin: 0;
+    }
+
+    .org-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 35px;
+    }
+
+    .org-card {
+        background: white;
+        padding: 23px;
+        border-radius: 13px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 15px rgba(0,0,0,.04);
+    }
+
+    .org-card h3 {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0 0 12px;
+    }
+
+    .org-card strong {
+        display: block;
+        color: #101C32;
+        font-size: 25px;
+    }
+
+    .org-section {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 25px;
+    }
+
+    .org-section h2 {
+        color: #101C32;
+        margin-top: 0;
+        margin-bottom: 22px;
+    }
+
+    .org-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .org-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .org-table th {
+        background: #101C32;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .org-table td {
+        padding: 15px 14px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .org-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .org-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #e8eefb;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .org-empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .org-finance {
+        color: #15803d !important;
+        font-weight: bold;
+    }
+
+    @media (max-width: 900px) {
+        .org-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 550px) {
+        .org-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .org-header {
+            padding: 25px;
+        }
+    }
+</style>
+
+<div class="organisateur-page">
+
+    <div class="org-header">
+        <h1>Mon espace organisateur</h1>
+        <p>
+            Bienvenue {{ request.user.username }} !
+            Retrouvez ici le suivi de vos événements,
+            de vos participants et de vos finances.
+        </p>
+    </div>
+
+    <div class="org-stats">
+
+        <div class="org-card">
+            <h3>MES ÉVÉNEMENTS</h3>
+            <strong>{{ total_evenements }}</strong>
+        </div>
+
+        <div class="org-card">
+            <h3>INSCRIPTIONS</h3>
+            <strong>{{ total_inscriptions }}</strong>
+        </div>
+
+        <div class="org-card">
+            <h3>PARTICIPANTS PRÉSENTS</h3>
+            <strong>{{ total_presents }}</strong>
+        </div>
+
+        <div class="org-card">
+            <h3>REVENUS ENCAISSÉS</h3>
+            <strong class="org-finance">
+                {{ chiffre_affaires|floatformat:0 }} FCFA
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="org-section">
+        <h2>Suivi de mes événements</h2>
+
+        {% if evenements %}
+
+            <div class="org-table-wrapper">
+                <table class="org-table">
+
+                    <thead>
+                        <tr>
+                            <th>Événement</th>
+                            <th>Date</th>
+                            <th>Lieu</th>
+                            <th>Inscriptions</th>
+                            <th>Présents</th>
+                            <th>Revenus</th>
+                            <th>En attente</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for evenement in evenements %}
+                        <tr>
+                            <td>
+                                <strong>{{ evenement.titre }}</strong>
+                            </td>
+
+                            <td>
+                                {{ evenement.date|date:"d/m/Y" }}
+                            </td>
+
+                            <td>{{ evenement.lieu }}</td>
+
+                            <td>
+                                <span class="org-badge">
+                                    {{ evenement.nombre_inscriptions }}
+                                </span>
+                            </td>
+
+                            <td>{{ evenement.nombre_presents }}</td>
+
+                            <td class="org-finance">
+                                {{ evenement.revenus|default:0|floatformat:0 }}
+                                FCFA
+                            </td>
+
+                            <td>
+                                {{ evenement.paiements_attente|default:0|floatformat:0 }}
+                                FCFA
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="org-empty">
+                <h3>Aucun événement attribué</h3>
+                <p>
+                    Aucun événement ne vous a encore été attribué
+                    par l'administrateur.
+                </p>
+            </div>
+
+        {% endif %}
+    </div>
+
+    <div class="org-section">
+        <h2>Situation financière globale</h2>
+
+        <div class="org-stats">
+
+            <div class="org-card">
+                <h3>CHIFFRE D'AFFAIRES ENCAISSÉ</h3>
+                <strong class="org-finance">
+                    {{ chiffre_affaires|floatformat:0 }} FCFA
+                </strong>
+            </div>
+
+            <div class="org-card">
+                <h3>PAIEMENTS EN ATTENTE</h3>
+                <strong>
+                    {{ montant_attente|floatformat:0 }} FCFA
+                </strong>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+'@ | Set-Content ".\evenements\templates\evenements\espace_organisateur.html" -Encoding UTF8
+
+Write-Host "Page organisateur créée avec succès !" -ForegroundColor Green

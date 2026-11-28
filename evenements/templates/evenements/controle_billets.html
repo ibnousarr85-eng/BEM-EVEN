@@ -1,0 +1,617 @@
+{% extends 'evenements/base.html' %}
+
+{% block title %}Contrôle des billets | BEM EVENT{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .controle-container {
+        max-width: 850px;
+        margin: 70px auto;
+        padding: 0 20px;
+    }
+
+    .controle-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .controle-header .badge {
+        display: inline-block;
+        background: #eaf0ff;
+        color: #2563EB;
+        padding: 9px 16px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 18px;
+    }
+
+    .controle-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 38px;
+        color: #101C32;
+        margin-bottom: 12px;
+    }
+
+    .controle-header p {
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .controle-card {
+        background: white;
+        padding: 40px;
+        border-radius: 18px;
+        box-shadow: 0 15px 45px rgba(16, 28, 50, 0.08);
+        border: 1px solid #edf0f5;
+    }
+
+    /* SCANNER */
+
+    .scanner-section {
+        text-align: center;
+        margin-bottom: 35px;
+        padding: 25px;
+        background: #f8fafc;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .scanner-section h2 {
+        color: #101C32;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .scanner-section p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .btn-scanner {
+        display: inline-block;
+        background: #101C32;
+        color: white;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-scanner:hover {
+        background: #2563EB;
+    }
+
+    .btn-stop {
+        display: none;
+        background: #dc2626;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    #qr-reader {
+        width: 100%;
+        max-width: 450px;
+        margin: 20px auto 0;
+        display: none;
+    }
+
+    #scanner-message {
+        margin-top: 15px;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    /* FORMULAIRE MANUEL */
+
+    .separateur {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 30px 0;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .separateur::before,
+    .separateur::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+
+    .controle-card label {
+        display: block;
+        font-weight: 700;
+        color: #101C32;
+        margin-bottom: 12px;
+    }
+
+    .controle-input {
+        width: 100%;
+        padding: 17px;
+        border: 1px solid #dce2ec;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+
+    .controle-input:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-controle {
+        width: 100%;
+        padding: 16px;
+        background: #101C32;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-controle:hover {
+        background: #2563EB;
+        transform: translateY(-2px);
+    }
+
+    /* RESULTATS */
+
+    .resultat {
+        margin-top: 30px;
+        padding: 25px;
+        border-radius: 12px;
+    }
+
+    .resultat h3 {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .resultat p {
+        margin-bottom: 8px;
+    }
+
+    .resultat-valide {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+    }
+
+    .resultat-erreur {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+
+    .resultat-attente {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+    }
+
+    .btn-validation {
+        display: inline-block;
+        width: 100%;
+        padding: 15px;
+        margin-top: 20px;
+        background: #059669;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-validation:hover {
+        background: #047857;
+    }
+
+    .participant-info {
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .participant-info strong {
+        color: #101C32;
+    }
+
+    @media (max-width: 600px) {
+
+        .controle-container {
+            margin: 40px auto;
+        }
+
+        .controle-card {
+            padding: 25px 20px;
+        }
+
+        .controle-header h1 {
+            font-size: 29px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="controle-container">
+
+    <div class="controle-header">
+
+        <span class="badge">
+            ESPACE ORGANISATEUR
+        </span>
+
+        <h1>Contrôle des billets</h1>
+
+        <p>
+            Vérifiez les billets et gérez l'accès des participants
+            à vos événements.
+        </p>
+
+    </div>
+
+
+    <div class="controle-card">
+
+        <!-- SCANNER QR CODE -->
+
+        <div class="scanner-section">
+
+            <h2>📷 Scanner un billet</h2>
+
+            <p>
+                Utilisez la caméra pour lire automatiquement
+                le QR code du participant.
+            </p>
+
+            <button
+                type="button"
+                class="btn-scanner"
+                id="start-scanner">
+                Activer la caméra
+            </button>
+
+            <div id="qr-reader"></div>
+
+            <button
+                type="button"
+                class="btn-stop"
+                id="stop-scanner">
+                Arrêter le scanner
+            </button>
+
+            <div id="scanner-message">
+                En attente du démarrage de la caméra.
+            </div>
+
+        </div>
+
+
+        <div class="separateur">
+            OU SAISIR MANUELLEMENT
+        </div>
+
+
+        <!-- VERIFICATION MANUELLE -->
+
+        <form method="GET" id="verification-form">
+
+            <label for="reference">
+                Référence du billet
+            </label>
+
+            <input
+                type="text"
+                name="reference"
+                id="reference"
+                class="controle-input"
+                placeholder="Exemple : BEM-EB96F4F9FC"
+                value="{{ reference }}"
+                required
+            >
+
+            <button type="submit" class="btn-controle">
+                Vérifier le billet
+            </button>
+
+        </form>
+
+
+        {% if resultat == 'introuvable' %}
+
+            <div class="resultat resultat-erreur">
+
+                <h3>❌ Billet introuvable</h3>
+
+                <p>
+                    Aucune inscription ne correspond à cette référence.
+                </p>
+
+                <p>
+                    Vérifiez la référence saisie.
+                </p>
+
+            </div>
+
+        {% elif resultat == 'deja_utilise' %}
+
+            <div class="resultat resultat-erreur">
+
+                <h3>⚠️ Billet déjà utilisé</h3>
+
+                <p>
+                    Ce participant a déjà été enregistré comme présent.
+                </p>
+
+                {% if inscription %}
+
+                    <div class="participant-info">
+
+                        <p>
+                            <strong>Participant :</strong>
+                            {{ inscription.nom }}
+                        </p>
+
+                        <p>
+                            <strong>Événement :</strong>
+                            {{ inscription.evenement.titre }}
+                        </p>
+
+                        <p>
+                            <strong>Référence :</strong>
+                            {{ inscription.reference }}
+                        </p>
+
+                        <p>
+                            <strong>Entrée enregistrée :</strong>
+                            {{ inscription.date_pointage|date:"d/m/Y à H:i" }}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% elif resultat == 'valide' %}
+
+            <div class="resultat resultat-valide">
+
+                <h3>✅ Entrée confirmée avec succès !</h3>
+
+                <p>
+                    Le billet est valide et la présence du participant
+                    vient d'être enregistrée.
+                </p>
+
+                <div class="participant-info">
+
+                    <p>
+                        <strong>Participant :</strong>
+                        {{ inscription.nom }}
+                    </p>
+
+                    <p>
+                        <strong>Événement :</strong>
+                        {{ inscription.evenement.titre }}
+                    </p>
+
+                    <p>
+                        <strong>Référence :</strong>
+                        {{ inscription.reference }}
+                    </p>
+
+                    <p>
+                        <strong>Date d'entrée :</strong>
+                        {{ inscription.date_pointage|date:"d/m/Y à H:i" }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% elif resultat == 'a_verifier' and inscription %}
+
+            <div class="resultat resultat-attente">
+
+                <h3>🔎 Billet retrouvé</h3>
+
+                <p>
+                    Ce billet existe et n'a pas encore été utilisé.
+                </p>
+
+                <div class="participant-info">
+
+                    <p>
+                        <strong>Participant :</strong>
+                        {{ inscription.nom }}
+                    </p>
+
+                    <p>
+                        <strong>E-mail :</strong>
+                        {{ inscription.email }}
+                    </p>
+
+                    <p>
+                        <strong>Événement :</strong>
+                        {{ inscription.evenement.titre }}
+                    </p>
+
+                    <p>
+                        <strong>Référence :</strong>
+                        {{ inscription.reference }}
+                    </p>
+
+                </div>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="reference"
+                        value="{{ inscription.reference }}"
+                    >
+
+                    <button type="submit" class="btn-validation">
+                        ✓ Confirmer l'entrée du participant
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- BIBLIOTHEQUE DE SCAN QR CODE -->
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+
+<script>
+
+    const startButton = document.getElementById('start-scanner');
+    const stopButton = document.getElementById('stop-scanner');
+    const reader = document.getElementById('qr-reader');
+    const message = document.getElementById('scanner-message');
+    const referenceInput = document.getElementById('reference');
+    const verificationForm = document.getElementById('verification-form');
+
+    let scanner = null;
+    let scannerActif = false;
+
+
+    // DEMARRER LE SCANNER
+
+    startButton.addEventListener('click', async function () {
+
+        if (typeof Html5Qrcode === 'undefined') {
+            message.textContent = "Impossible de charger le scanner. Vérifiez votre connexion Internet.";
+            return;
+        }
+
+        try {
+
+            reader.style.display = 'block';
+            message.textContent = "Demande d'autorisation de la caméra...";
+
+            scanner = new Html5Qrcode("qr-reader");
+
+            await scanner.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: {
+                        width: 250,
+                        height: 250
+                    }
+                },
+
+                async function (decodedText) {
+
+                    referenceInput.value = decodedText.trim();
+
+                    message.textContent = "QR code détecté ! Vérification du billet...";
+
+                    if (scannerActif) {
+
+                        scannerActif = false;
+
+                        await scanner.stop();
+
+                        reader.style.display = 'none';
+                        stopButton.style.display = 'none';
+                        startButton.style.display = 'inline-block';
+
+                    }
+
+                    verificationForm.submit();
+
+                },
+
+                function () {
+                    // Aucune action si aucun QR code n'est détecté.
+                }
+            );
+
+            scannerActif = true;
+
+            startButton.style.display = 'none';
+            stopButton.style.display = 'inline-block';
+
+            message.textContent = "Caméra activée. Présentez un QR code devant l'objectif.";
+
+        }
+
+        catch (error) {
+
+            message.textContent = "Impossible d'accéder à la caméra. Vérifiez les autorisations de votre navigateur.";
+
+            reader.style.display = 'none';
+
+            console.error(error);
+
+        }
+
+    });
+
+
+    // ARRETER LE SCANNER
+
+    stopButton.addEventListener('click', async function () {
+
+        if (scanner && scannerActif) {
+
+            await scanner.stop();
+
+            scannerActif = false;
+
+            reader.style.display = 'none';
+
+            stopButton.style.display = 'none';
+
+            startButton.style.display = 'inline-block';
+
+            message.textContent = "Scanner arrêté.";
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

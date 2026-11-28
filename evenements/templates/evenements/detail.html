@@ -1,0 +1,643 @@
+{% extends 'evenements/base.html' %}
+
+{% block title %}{{ evenement.titre }} | BEM EVENT{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+/* FIL D'ARIANE */
+
+.breadcrumb {
+    max-width: 1150px;
+    margin: 30px auto 20px;
+    padding: 0 20px;
+    color: #788397;
+    font-size: 13px;
+}
+
+.breadcrumb a {
+    color: #2563EB;
+}
+
+/* COUVERTURE */
+
+.event-hero {
+    max-width: 1150px;
+    margin: auto;
+    padding: 20px;
+}
+
+.cover-image {
+    height: 430px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #101C32, #2563EB);
+}
+
+.cover-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        0deg,
+        rgba(10,20,38,.85),
+        transparent 75%
+    );
+}
+
+.cover-content {
+    position: absolute;
+    bottom: 35px;
+    left: 40px;
+    right: 30px;
+    color: white;
+}
+
+.cover-category {
+    display: inline-block;
+    background: #C18B48;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.cover-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1.2;
+}
+
+/* CONTENU */
+
+.detail-layout {
+    max-width: 1150px;
+    margin: 35px auto 80px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.detail-card {
+    background: white;
+    border: 1px solid #EDF0F4;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(16,28,50,.04);
+}
+
+.detail-card h2 {
+    color: #101C32;
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.description {
+    color: #64748B;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+/* INFORMATIONS */
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.info-item {
+    background: #F5F7FA;
+    padding: 18px;
+    border-radius: 7px;
+}
+
+.info-label {
+    color: #788397;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.info-value {
+    color: #101C32;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* PLACES */
+
+.capacity-number {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #101C32;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.progress-track {
+    background: #E9EEF5;
+    height: 10px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #2563EB, #C18B48);
+    height: 100%;
+    border-radius: 20px;
+    max-width: 100%;
+}
+
+.capacity-description {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #788397;
+}
+
+/* FORMULAIRE */
+
+.registration-card {
+    position: sticky;
+    top: 110px;
+}
+
+.registration-card h2 {
+    margin-bottom: 10px;
+}
+
+.registration-intro {
+    color: #788397;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.registration-card form p {
+    margin-bottom: 18px;
+}
+
+.registration-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #273449;
+    margin-bottom: 8px;
+}
+
+.registration-card input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #DDE3EB;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.registration-card input:focus {
+    border-color: #2563EB;
+}
+
+.registration-card .helptext {
+    color: #788397;
+    font-size: 11px;
+}
+
+.registration-button {
+    width: 100%;
+    border: none;
+    background: #101C32;
+    color: white;
+    padding: 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.registration-button:hover {
+    background: #2563EB;
+    transform: translateY(-2px);
+}
+
+/* MESSAGES */
+
+.message {
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.message.success {
+    background: #E8F8EF;
+    color: #167443;
+}
+
+.message.error {
+    background: #FDECEC;
+    color: #B42318;
+}
+
+.form-errors {
+    color: #B42318;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* PARTICIPANTS */
+
+.participant {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #EDF0F4;
+    gap: 10px;
+}
+
+.participant:last-child {
+    border-bottom: none;
+}
+
+.participant-name {
+    font-weight: 700;
+    color: #273449;
+    font-size: 14px;
+}
+
+.participant-email {
+    color: #788397;
+    font-size: 12px;
+}
+
+.participant-number {
+    background: #EEF3FF;
+    color: #2563EB;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.empty-participants {
+    color: #788397;
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: #2563EB;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 800px) {
+
+    .detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .registration-card {
+        position: static;
+    }
+
+    .cover-image {
+        height: 330px;
+    }
+
+    .cover-content {
+        left: 22px;
+        bottom: 25px;
+    }
+
+}
+
+@media(max-width: 500px) {
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-card {
+        padding: 22px;
+    }
+
+    .cover-image {
+        height: 280px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- FIL D'ARIANE -->
+
+<div class="breadcrumb">
+
+    <a href="{% url 'accueil' %}">Accueil</a>
+    / Événements
+    / {{ evenement.titre }}
+
+</div>
+
+
+<!-- COUVERTURE -->
+
+<section class="event-hero">
+
+    <div class="cover-image">
+
+        {% if evenement.image %}
+
+            <img src="{{ evenement.image.url }}"
+                 alt="{{ evenement.titre }}">
+
+        {% endif %}
+
+        <div class="cover-overlay"></div>
+
+        <div class="cover-content">
+
+            <div class="cover-category">
+                {{ evenement.categorie }}
+            </div>
+
+            <h1>{{ evenement.titre }}</h1>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONTENU PRINCIPAL -->
+
+<div class="detail-layout">
+
+    <div class="detail-main">
+
+
+        <!-- PRESENTATION -->
+
+        <section class="detail-card">
+
+            <h2>À propos de cet événement</h2>
+
+            <p class="description">
+                {{ evenement.description|default:"La présentation de cet événement sera bientôt disponible." }}
+            </p>
+
+        </section>
+
+
+        <!-- INFORMATIONS -->
+
+        <section class="detail-card">
+
+            <h2>Informations pratiques</h2>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+
+                    <div class="info-label">DATE</div>
+
+                    <div class="info-value">
+                        {{ evenement.date|date:"l d F Y" }}
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-label">LIEU</div>
+
+                    <div class="info-value">
+                        {{ evenement.lieu }}
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-label">CAPACITÉ</div>
+
+                    <div class="info-value">
+                        {{ evenement.places }} participants
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <div class="info-label">PARTICIPANTS INSCRITS</div>
+
+                    <div class="info-value">
+                        {{ inscriptions|length }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESSION -->
+
+        <section class="detail-card">
+
+            <h2>Disponibilité des places</h2>
+
+            <div class="capacity-number">
+
+                <span>Places réservées</span>
+
+                <span>
+                    {{ inscriptions|length }} / {{ evenement.places }}
+                </span>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-bar"
+                     style="width: {% widthratio inscriptions|length evenement.places 100 %}%;">
+                </div>
+
+            </div>
+
+            <p class="capacity-description">
+
+                {% if evenement.est_complet %}
+
+                    Toutes les places ont été réservées.
+
+                {% else %}
+
+                    Il reste {{ evenement.places_restantes }} places disponibles.
+
+                {% endif %}
+
+            </p>
+
+        </section>
+
+
+        <!-- PARTICIPANTS -->
+
+        <section class="detail-card">
+
+            <h2>Participants inscrits</h2>
+
+            {% for inscription in inscriptions %}
+
+                <div class="participant">
+
+                    <div>
+
+                        <div class="participant-name">
+                            {{ inscription.nom }}
+                        </div>
+
+                        <div class="participant-email">
+                            {{ inscription.email }}
+                        </div>
+
+                    </div>
+
+                    <div class="participant-number">
+                        {{ forloop.counter }}
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-participants">
+                    Soyez le premier à vous inscrire à cet événement !
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+
+    </div>
+
+
+    <!-- INSCRIPTION -->
+
+    <aside class="detail-card registration-card">
+
+        <h2>Réserver ma place</h2>
+
+        <p class="registration-intro">
+            Rejoignez-nous et participez à cette expérience.
+        </p>
+
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        {% if form %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <p>
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                            <span class="form-errors">
+                                {{ error }}
+                            </span>
+
+                        {% endfor %}
+
+                    </p>
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <button type="submit" class="registration-button">
+                    Confirmer mon inscription →
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="message error">
+                Les inscriptions ne sont plus disponibles pour cet événement.
+            </div>
+
+        {% endif %}
+
+
+        <a href="{% url 'accueil' %}" class="back-link">
+            ← Retour aux événements
+        </a>
+
+    </aside>
+
+</div>
+
+{% endblock %}

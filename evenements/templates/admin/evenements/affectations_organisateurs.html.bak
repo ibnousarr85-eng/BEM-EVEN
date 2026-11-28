@@ -1,0 +1,238 @@
+﻿{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<style>
+    .affectation-container {
+        max-width: 1100px;
+        margin: 25px auto;
+    }
+
+    .affectation-header {
+        background: #101C32;
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .affectation-header h1 {
+        color: white;
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .affectation-header p {
+        margin: 0;
+        color: #d4dbea;
+    }
+
+    .affectation-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 25px;
+    }
+
+    .affectation-card h2 {
+        color: #101C32;
+        margin-top: 0;
+        font-size: 19px;
+    }
+
+    .affectation-card select {
+        width: 100%;
+        max-width: 500px;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 7px;
+        margin: 10px 0 20px;
+    }
+
+    .evenements-liste {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .evenement-item {
+        border: 1px solid #e5e7eb;
+        border-radius: 9px;
+        padding: 15px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: #fafbfc;
+    }
+
+    .evenement-item input {
+        margin-top: 4px;
+    }
+
+    .evenement-item strong {
+        display: block;
+        color: #101C32;
+        margin-bottom: 5px;
+    }
+
+    .evenement-item small {
+        color: #64748b;
+    }
+
+    .bouton-affecter {
+        background: #2563EB;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+
+    .bouton-affecter:hover {
+        background: #1d4ed8;
+    }
+
+    .bouton-tout {
+        border: none;
+        background: #e8eefb;
+        color: #2563EB;
+        padding: 8px 13px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 10px 5px 10px 0;
+    }
+
+    .badge-organisateur {
+        display: inline-block;
+        background: #e8f5ed;
+        color: #15803d;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .badge-libre {
+        background: #fff4df;
+        color: #a16207;
+    }
+
+    .actions-selection {
+        margin-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="affectation-container">
+
+    <div class="affectation-header">
+        <h1>Gestion des organisateurs</h1>
+        <p>
+            Attribuez les Ã©vÃ©nements aux organisateurs et
+            gÃ©rez leurs responsabilitÃ©s depuis cet espace.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="affectation-card">
+            <h2>1. Choisir un organisateur</h2>
+
+            <label for="organisateur">
+                Organisateur destinataire
+            </label>
+
+            <select name="organisateur" id="organisateur">
+                <option value="">-- Retirer l'affectation --</option>
+
+                {% for organisateur in organisateurs %}
+                    <option value="{{ organisateur.id }}">
+                        {{ organisateur.username }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <p>
+                SÃ©lectionnez un compte organisateur pour lui
+                attribuer les Ã©vÃ©nements cochÃ©s.
+            </p>
+        </div>
+
+        <div class="affectation-card">
+            <h2>2. SÃ©lectionner les Ã©vÃ©nements</h2>
+
+            <div class="actions-selection">
+                <button type="button" class="bouton-tout"
+                        onclick="cocherTous(true)">
+                    Tout sÃ©lectionner
+                </button>
+
+                <button type="button" class="bouton-tout"
+                        onclick="cocherTous(false)">
+                    Tout dÃ©sÃ©lectionner
+                </button>
+            </div>
+
+            <div class="evenements-liste">
+
+                {% for evenement in evenements %}
+                    <label class="evenement-item">
+
+                        <input type="checkbox"
+                               name="evenements"
+                               value="{{ evenement.id }}">
+
+                        <span>
+                            <strong>{{ evenement.titre }}</strong>
+
+                            <small>
+                                {{ evenement.date|date:"d/m/Y" }}
+                                â€” {{ evenement.lieu }}
+                            </small>
+
+                            {% if evenement.organisateur %}
+                                <span class="badge-organisateur">
+                                    AttribuÃ© Ã  :
+                                    {{ evenement.organisateur.username }}
+                                </span>
+                            {% else %}
+                                <span class="badge-organisateur badge-libre">
+                                    Sans organisateur
+                                </span>
+                            {% endif %}
+                        </span>
+
+                    </label>
+                {% empty %}
+                    <p>Aucun Ã©vÃ©nement disponible.</p>
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="bouton-affecter">
+                Enregistrer les affectations
+            </button>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    function cocherTous(etat) {
+        document.querySelectorAll(
+            'input[name="evenements"]'
+        ).forEach(function(checkbox) {
+            checkbox.checked = etat;
+        });
+    }
+</script>
+{% endblock %}
+
+
